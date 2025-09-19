@@ -47,7 +47,7 @@ public class UserController implements UserApi {
 
     @Override
     public ResponseEntity<Void> deleteUser(Long id) {
-        userService.arhiveUser(id);
+        userService.archiveUser(id);
         return ResponseEntity.noContent().build();
     }
 
