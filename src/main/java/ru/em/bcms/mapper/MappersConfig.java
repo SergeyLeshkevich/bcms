@@ -1,0 +1,11 @@
+package ru.em.bcms.mapper;
+
+import org.mapstruct.MapperConfig;
+import org.mapstruct.ReportingPolicy;
+
+@MapperConfig(
+        componentModel = "spring",
+        unmappedTargetPolicy = ReportingPolicy.WARN,
+        unmappedSourcePolicy = ReportingPolicy.IGNORE)
+public interface MappersConfig {
+}
