@@ -4,8 +4,8 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import ru.em.bcms.model.dto.UserRequestDto;
-import ru.em.bcms.model.dto.UserResponseDto;
+import ru.em.bcms.model.dto.user.UserRequestDto;
+import ru.em.bcms.model.dto.user.UserResponseDto;
 import ru.em.bcms.model.entity.user.Role;
 import ru.em.bcms.model.entity.user.User;
 

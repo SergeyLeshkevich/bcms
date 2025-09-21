@@ -1,4 +1,4 @@
-package ru.em.bcms.model.dto;
+package ru.em.bcms.model.dto.user;
 
 import lombok.Data;
 

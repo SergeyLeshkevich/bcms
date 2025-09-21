@@ -9,8 +9,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 import ru.em.bcms.controller.UserApi;
-import ru.em.bcms.model.dto.UserRequestDto;
-import ru.em.bcms.model.dto.UserResponseDto;
+import ru.em.bcms.model.dto.user.UserRequestDto;
+import ru.em.bcms.model.dto.user.UserResponseDto;
 import ru.em.bcms.service.UserService;
 
 @RestController
@@ -43,12 +43,6 @@ public class UserController implements UserApi {
     public ResponseEntity<Page<UserResponseDto>> getAllUsers(int page, int size, String sortBy) {
         Pageable pageable = PageRequest.of(page, size, Sort.by(sortBy));
         return ResponseEntity.ok(userService.getAllUsers(pageable));
-    }
-
-    @Override
-    public ResponseEntity<Void> deleteUser(Long id) {
-        userService.archiveUser(id);
-        return ResponseEntity.noContent().build();
     }
 
     @Override
