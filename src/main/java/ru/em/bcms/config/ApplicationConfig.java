@@ -81,7 +81,7 @@ public class ApplicationConfig {
                         }))
                 )
                 .authorizeHttpRequests(configurer -> {
-                    configurer.requestMatchers("/auth/**", "/swagger-ui/**", "/v3/api-docs/**").permitAll();
+                    configurer.requestMatchers("/auth/**", "/swagger-ui/**", "/v3/api-docs/**", "/docs/openapi.yaml").permitAll();
 
                     configurer.requestMatchers("/api/users/**").hasRole("ADMIN");
                     configurer.requestMatchers(HttpMethod.POST, "/api/bank-cards").hasRole("ADMIN");

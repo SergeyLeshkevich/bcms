@@ -1,0 +1,14 @@
+spring:
+  datasource:
+    password: admin
+    username: postgres
+    url: jdbc:postgresql://localhost:5432/bcms
+
+security:
+  jwt:
+    secret: a2pzZGRnaGh2LGRtZmJhbGtqYmphZmJrcic7bmEgLCdlbWI7ZWFqaHJnaWhhZWk7b3Z1c2F2ay8uYW1ibHRyd2hp
+    access: 600000
+    refresh: 2592000000
+  card:
+    secret: "1234567890123456"
+
