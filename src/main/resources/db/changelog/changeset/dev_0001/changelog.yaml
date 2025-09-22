@@ -10,4 +10,6 @@ databaseChangeLog:
       file: db/changelog/changeset/dev_0001/DDL/001_create_table_user_role.sql
   - include:
       file: db/changelog/changeset/dev_0001/DDL/001_create_table_bank_card.sql
+  - include:
+      file: db/changelog/changeset/dev_0001/DML/001_insert_data_all_entity.sql
 relativeToChangelogFile: true

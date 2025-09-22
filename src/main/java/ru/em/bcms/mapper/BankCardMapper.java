@@ -17,9 +17,9 @@ import ru.em.bcms.util.CardEncryptionUtil;
 public interface BankCardMapper {
 
     @Mapping(target = "maskedNumber", expression = "java(maskCardNumber(CardEncryptionUtil.decrypt(bankCard.getNumber())))")
-    @Mapping(target = "userName", source = "user.name")
     @Mapping(target = "status", source = "status")
     @Mapping(target = "balance", source = "balance")
+    @Mapping(target = "userName", expression = "java(bankCard.getUser().getName())")
     BankCardResponseDto toDto(BankCard bankCard);
 
     @Mapping(target = "id", ignore = true)

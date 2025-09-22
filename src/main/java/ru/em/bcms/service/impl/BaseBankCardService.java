@@ -19,6 +19,7 @@ import ru.em.bcms.model.entity.BankCard;
 import ru.em.bcms.repository.BankCardRepository;
 import ru.em.bcms.repository.UserRepository;
 import ru.em.bcms.service.BankCardService;
+import ru.em.bcms.util.CardEncryptionUtil;
 
 import java.math.BigDecimal;
 
@@ -84,8 +85,15 @@ public class BaseBankCardService implements BankCardService {
     }
 
     @Override
-    public Page<BankCardResponseDto> getOwnCards(Long userId, Pageable pageable, String search) {
-        return bankCardRepository.findByUserIdAndNumberContainingIgnoreCase(userId, search, pageable)
+    public Page<BankCardResponseDto> getOwnCards(Long userId, Pageable pageable, String searchNumber) {
+        Page<BankCard> bankCards;
+        if (searchNumber != null && !searchNumber.isEmpty()) {
+            searchNumber = CardEncryptionUtil.encrypt(searchNumber);
+            bankCards = bankCardRepository.searchCards(userId, searchNumber, pageable);
+        } else {
+            bankCards = bankCardRepository.userCards(userId, pageable);
+        }
+        return bankCards
                 .map(bankCardMapper::toDto);
     }
 
