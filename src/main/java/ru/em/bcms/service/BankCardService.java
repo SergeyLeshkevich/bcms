@@ -1,5 +1,6 @@
 package ru.em.bcms.service;
 
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import ru.em.bcms.model.dto.bankcard.BankCardBlockRequestDto;
@@ -13,20 +14,21 @@ import java.math.BigDecimal;
 
 public interface BankCardService {
 
-    BankCardResponseDto getById(Long id);
+    BankCardResponseDto getById(HttpServletRequest request, Long cardId);
+    Page<BankCardResponseDto> getOwnCards(HttpServletRequest request, Pageable pageable, String searchNumber);
+    void requestBlock(HttpServletRequest request, BankCardBlockRequestDto dto);
+    void transferBetweenOwnCards(HttpServletRequest request, BankCardTransferRequestDto dto);
+    BigDecimal getBalance(HttpServletRequest request, Long cardId);
+    Page<BankCardResponseDto> filterCards(HttpServletRequest request, BankCardFilterDto filter, Pageable pageable);
+
+
     BankCardResponseDto create(BankCardRequestDto dto);
     BankCardResponseDto updateFields(Long id, BankCardUpdateDto dto);
     void activate(Long id);
     void block(Long id);
     void delete(Long id);
     Page<BankCardResponseDto> getAll(Pageable pageable);
-    Page<BankCardResponseDto> filterCards(BankCardFilterDto filter, Pageable pageable);
-
-
-    Page<BankCardResponseDto> getOwnCards(Long userId, Pageable pageable, String search);
-    void requestBlock(Long userId, BankCardBlockRequestDto dto);
-    void transferBetweenOwnCards(Long userId, BankCardTransferRequestDto dto);
-    BigDecimal getBalance(Long cardId, Long userId);
 }
+
 
 

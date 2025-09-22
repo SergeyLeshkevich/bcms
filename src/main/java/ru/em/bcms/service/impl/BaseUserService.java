@@ -1,13 +1,18 @@
 package ru.em.bcms.service.impl;
 
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpHeaders;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 import ru.em.bcms.exception.EntityNotFoundException;
+import ru.em.bcms.exception.NoAuthorizationException;
 import ru.em.bcms.mapper.UserMapper;
 import ru.em.bcms.model.dto.user.UserRequestDto;
 import ru.em.bcms.model.dto.user.UserResponseDto;
@@ -15,6 +20,7 @@ import ru.em.bcms.model.entity.user.Role;
 import ru.em.bcms.model.entity.user.User;
 import ru.em.bcms.repository.RoleRepository;
 import ru.em.bcms.repository.UserRepository;
+import ru.em.bcms.security.JwtTokenProvider;
 import ru.em.bcms.service.UserInnerService;
 import ru.em.bcms.service.UserViewService;
 
@@ -25,13 +31,14 @@ import java.util.stream.Collectors;
 
 @Slf4j
 @Service
-@RequiredArgsConstructor
+@RequiredArgsConstructor(onConstructor = @__(@Lazy))
 public class BaseUserService implements UserViewService, UserInnerService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final RoleRepository roleRepository;
     private final UserMapper userMapper;
+    private final JwtTokenProvider jwtTokenProvider;
 
     @Override
     @Transactional
@@ -43,7 +50,7 @@ public class BaseUserService implements UserViewService, UserInnerService {
         Set<Role> roles = resolveRoles(dto.getRoles());
         User user = userMapper.toEntity(dto, passwordEncoder, roles);
         User saved = userRepository.save(user);
-        log.info("Created user: {}", saved.getName());
+        log.info("User created");
         return userMapper.toDto(saved);
     }
 
@@ -56,22 +63,25 @@ public class BaseUserService implements UserViewService, UserInnerService {
         Set<Role> roles = resolveRoles(dto.getRoles());
         user = userMapper.merge(user, dto, encodedPassword, roles);
         User updated = userRepository.save(user);
-        log.info("Updated user: {}", updated.getName());
+        log.info("User updated");
         return userMapper.toDto(updated);
     }
 
     @Override
     public UserResponseDto getById(Long id) {
+        log.info("User retrieved by ID");
         return userMapper.toDto(getByIdEntity(id));
     }
 
     @Override
     public UserResponseDto getUserByName(String name) {
+        log.info("User retrieved by name");
         return userMapper.toDto(getByUsername(name));
     }
 
     @Override
     public Page<UserResponseDto> getAllUsers(Pageable pageable) {
+        log.info("All users retrieved");
         return userRepository.findAll(pageable).map(userMapper::toDto);
     }
 
@@ -80,7 +90,7 @@ public class BaseUserService implements UserViewService, UserInnerService {
         User user = getByIdEntity(id);
         user.setArchived(true);
         userRepository.save(user);
-        log.info("Archived user: {}", user.getName());
+        log.info("User archived");
     }
 
     @Override
@@ -92,6 +102,22 @@ public class BaseUserService implements UserViewService, UserInnerService {
     public User getByUsername(String username) {
         return userRepository.findByName(username)
                 .orElseThrow(() -> EntityNotFoundException.of(User.class, username));
+    }
+
+    @Override
+    public Long getUserIdFromContext(HttpServletRequest request) {
+        return jwtTokenProvider.getJwtResponse(extractToken(request)).getId();
+    }
+
+    private String extractToken(HttpServletRequest request) {
+        String header = request.getHeader(HttpHeaders.AUTHORIZATION);
+        if (!StringUtils.hasText(header)) {
+            throw new NoAuthorizationException("Missing authorization header");
+        }
+        if (header.startsWith("Bearer ")) {
+            return header.substring(7);
+        }
+        throw new NoAuthorizationException("Invalid authorization header format");
     }
 
     private User getByIdEntity(Long id) {
@@ -116,4 +142,5 @@ public class BaseUserService implements UserViewService, UserInnerService {
                 .collect(Collectors.toSet());
     }
 }
+
 

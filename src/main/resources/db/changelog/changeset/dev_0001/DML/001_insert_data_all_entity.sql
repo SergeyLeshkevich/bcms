@@ -3,11 +3,11 @@ INSERT INTO demo.roles (name) VALUES
   ('ROLE_USER');
 
 INSERT INTO demo.users (name, password, is_archived) VALUES
-  ('admin',   '$2a$10$eW5uZzEwMDAwMDAwMDAwOeW5uZzEwMDAwMDAwMDAwOeW5uZzEwMDA', false),
-  ('alice',   '$2a$10$eW5uZzIwMDAwMDAwMDAwOeW5uZzIwMDAwMDAwMDAwOeW5uZzIwMDA', false),
-  ('bob',     '$2a$10$eW5uZzMwMDAwMDAwMDAwOeW5uZzMwMDAwMDAwMDAwOeW5uZzMwMDA', false),
-  ('charlie', '$2a$10$eW5uZzQwMDAwMDAwMDAwOeW5uZzQwMDAwMDAwMDAwOeW5uZzQwMDA', true),
-  ('diana',   '$2a$10$eW5uZzUwMDAwMDAwMDAwOeW5uZzUwMDAwMDAwMDAwOeW5uZzUwMDA', false);
+  ('admin',   '$2a$10$BXcZHj6SzHTjybE3bQ1UAe8e.127RykSGDL6XBpu0im1sUkocKiYC', false),
+  ('alice',   '$2a$10$1TrUtvPpoZiY0.WUTj/FZ.qwEP5f5Lg3MFe1ErO1lTW0R0AfUL6VS', false),
+  ('bob',     '$2a$10$0Y9enYZBwmMgaIKUUTg4/ODQ2pq5/K9fMCoh5WoALNWAEzP65gvle', false),
+  ('charlie', '$2a$10$ezrA0BRjtlybtk1RINRmbuAC.fAAKMN7MDlJfuoTs3EYoYZiWVIMG', true),
+  ('diana',   '$2a$10$J6ANTEBRgWPM.89rUL8q4ejo92sRFCER6u0Ux4OhwlCkrehtvClw2', false);
 
 INSERT INTO demo.user_role (user_id, role_id) VALUES
   (1, 1),

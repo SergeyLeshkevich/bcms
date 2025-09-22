@@ -9,7 +9,6 @@ import java.util.UUID;
 public class JwtResponse {
 
     private long id;
-    private UUID uuid;
     private String username;
     private Set<String> roles;
     private String accessToken;

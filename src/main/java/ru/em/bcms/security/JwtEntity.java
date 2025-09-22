@@ -15,7 +15,6 @@ import java.util.UUID;
 public class JwtEntity implements UserDetails {
 
     private Long id;
-    private UUID uuid;
     private final String username;
     private final String name;
     private final String password;

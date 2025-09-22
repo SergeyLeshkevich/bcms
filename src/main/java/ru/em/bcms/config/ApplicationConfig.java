@@ -1,4 +1,4 @@
-            package ru.em.bcms.config;
+package ru.em.bcms.config;
 
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
@@ -10,6 +10,7 @@ import lombok.SneakyThrows;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Lazy;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -75,16 +76,28 @@ public class ApplicationConfig {
                         configurer.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(exceptionHandling ->
                         exceptionHandling.authenticationEntryPoint(((request, response, authException) -> {
-                                    response.setStatus(HttpStatus.UNAUTHORIZED.value());
-                                    response.getWriter().write("Unauthorized.");
-                                }))
+                            response.setStatus(HttpStatus.UNAUTHORIZED.value());
+                            response.getWriter().write("Unauthorized.");
+                        }))
                 )
                 .authorizeHttpRequests(configurer -> {
-                    configurer.requestMatchers("/auth/**").permitAll();
-                    configurer.requestMatchers("/users/**").hasRole("ADMIN");
-                    configurer.requestMatchers("/swagger-ui/**").permitAll();
-                    configurer.requestMatchers("/v3/api-docs/**").permitAll();
+                    configurer.requestMatchers("/auth/**", "/swagger-ui/**", "/v3/api-docs/**").permitAll();
+
+                    configurer.requestMatchers("/api/users/**").hasRole("ADMIN");
+                    configurer.requestMatchers(HttpMethod.POST, "/api/bank-cards").hasRole("ADMIN");
+                    configurer.requestMatchers(HttpMethod.PATCH, "/api/bank-cards/{id}/block").hasRole("ADMIN");
+                    configurer.requestMatchers(HttpMethod.PATCH, "/api/bank-cards/{id}/activate").hasRole("ADMIN");
+                    configurer.requestMatchers(HttpMethod.DELETE, "/api/bank-cards/{id}").hasRole("ADMIN");
+                    configurer.requestMatchers(HttpMethod.GET, "/api/bank-cards").hasRole("ADMIN");
+
+                    configurer.requestMatchers(HttpMethod.POST, "/api/bank-cards/filter").hasRole("USER");
+                    configurer.requestMatchers(HttpMethod.POST, "/api/bank-cards/request-block").hasRole("USER");
+                    configurer.requestMatchers(HttpMethod.POST, "/api/bank-cards/transfer").hasRole("USER");
+                    configurer.requestMatchers(HttpMethod.GET, "/api/bank-cards/{id}/balance").hasRole("USER");
+                    configurer.requestMatchers(HttpMethod.GET, "/api/bank-cards/{id}").hasRole("USER");
+
                     configurer.anyRequest().authenticated();
+
                 })
                 .anonymous(AbstractHttpConfigurer::disable)
                 .addFilterBefore(new JwtTokenFilter(tokenProvider),
