@@ -31,9 +31,12 @@ dependencies {
     implementation "org.mapstruct:mapstruct:${mapstructVersion}"
     implementation "org.springdoc:springdoc-openapi-starter-webmvc-ui:${openapi_version}"
     implementation "net.lbruun.springboot:preliquibase-spring-boot-starter:${preliquibase_version}"
+    implementation group: 'io.jsonwebtoken', name: 'jjwt-api', version: '0.12.6'
 
     compileOnly 'org.projectlombok:lombok'
 
+    runtimeOnly group: 'io.jsonwebtoken', name: 'jjwt-impl', version: '0.12.6'
+    runtimeOnly group: 'io.jsonwebtoken', name: 'jjwt-jackson', version: '0.12.6'
     runtimeOnly 'org.postgresql:postgresql'
 
     annotationProcessor 'org.projectlombok:lombok'

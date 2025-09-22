@@ -4,6 +4,7 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.TypedQuery;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
 import lombok.RequiredArgsConstructor;
@@ -30,18 +31,19 @@ public class BankCardRepositoryImpl implements BankCardRepositoryCustom {
 
         CriteriaQuery<BankCard> query = cb.createQuery(BankCard.class);
         Root<BankCard> root = query.from(BankCard.class);
+        root.fetch("user", JoinType.LEFT);
 
-        List<Predicate> predicates = buildPredicates(filter, cb, root);
-        query.where(cb.and(predicates.toArray(new Predicate[0])));
+        Predicate[] predicates = buildPredicates(filter, cb, root);
+        query.where(cb.and(predicates));
         query.orderBy(QueryUtils.toOrders(pageable.getSort(), root, cb));
 
         List<BankCard> resultList = fetchPage(query, pageable);
-        long total = countTotal(filter, cb);
+        long total = countTotal(predicates, cb);
 
         return new PageImpl<>(resultList, pageable, total);
     }
 
-    private List<Predicate> buildPredicates(BankCardFilterDto filter, CriteriaBuilder cb, Root<BankCard> root) {
+    private Predicate[] buildPredicates(BankCardFilterDto filter, CriteriaBuilder cb, Root<BankCard> root) {
         List<Predicate> predicates = new ArrayList<>();
 
         if (filter.getStatus() != null) {
@@ -60,23 +62,23 @@ public class BankCardRepositoryImpl implements BankCardRepositoryCustom {
             predicates.add(cb.lessThanOrEqualTo(root.get("balance"), filter.getMaxBalance()));
         }
 
-        return predicates;
+        return predicates.toArray(new Predicate[0]);
     }
 
     private List<BankCard> fetchPage(CriteriaQuery<BankCard> query, Pageable pageable) {
         TypedQuery<BankCard> typedQuery = entityManager.createQuery(query);
-        typedQuery.setFirstResult((int) pageable.getOffset());
+        typedQuery.setFirstResult(Math.max(0, (int) pageable.getOffset())); // защита от отрицательного offset
         typedQuery.setMaxResults(pageable.getPageSize());
         return typedQuery.getResultList();
     }
 
-    private long countTotal(BankCardFilterDto filter, CriteriaBuilder cb) {
+    private long countTotal(Predicate[] predicates, CriteriaBuilder cb) {
         CriteriaQuery<Long> countQuery = cb.createQuery(Long.class);
         Root<BankCard> countRoot = countQuery.from(BankCard.class);
-        List<Predicate> countPredicates = buildPredicates(filter, cb, countRoot);
-        countQuery.select(cb.count(countRoot)).where(cb.and(countPredicates.toArray(new Predicate[0])));
+        countQuery.select(cb.count(countRoot)).where(cb.and(predicates));
         return entityManager.createQuery(countQuery).getSingleResult();
     }
 }
+
 
 

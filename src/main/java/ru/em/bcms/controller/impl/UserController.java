@@ -11,13 +11,13 @@ import org.springframework.web.bind.annotation.RestController;
 import ru.em.bcms.controller.UserApi;
 import ru.em.bcms.model.dto.user.UserRequestDto;
 import ru.em.bcms.model.dto.user.UserResponseDto;
-import ru.em.bcms.service.UserService;
+import ru.em.bcms.service.UserViewService;
 
 @RestController
 @RequiredArgsConstructor
 public class UserController implements UserApi {
 
-    private final UserService userService;
+    private final UserViewService userService;
 
     @Override
     public ResponseEntity<UserResponseDto> createUser(UserRequestDto dto) {
@@ -31,7 +31,7 @@ public class UserController implements UserApi {
 
     @Override
     public ResponseEntity<UserResponseDto> getUserById(Long id) {
-        return ResponseEntity.ok(userService.getUserById(id));
+        return ResponseEntity.ok(userService.getById(id));
     }
 
     @Override

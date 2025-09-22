@@ -5,12 +5,12 @@ import org.springframework.data.domain.Pageable;
 import ru.em.bcms.model.dto.user.UserRequestDto;
 import ru.em.bcms.model.dto.user.UserResponseDto;
 
-public interface UserService {
+public interface UserViewService {
     UserResponseDto createUser(UserRequestDto dto);
 
     UserResponseDto updateUser(Long id, UserRequestDto dto);
 
-    UserResponseDto getUserById(Long id);
+    UserResponseDto getById(Long id);
 
     UserResponseDto getUserByName(String name);
 
