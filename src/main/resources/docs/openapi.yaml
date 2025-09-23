@@ -1,0 +1,241 @@
+openapi: 3.0.3
+info:
+  title: BCMS API
+  version: 1.0.0
+  description: Backend Card Management System API
+
+servers:
+  - url: https://your-domain.com
+    description: Production server
+
+paths:
+  /auth/login:
+    post:
+      summary: Authenticate user
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JwtRequest'
+      responses:
+        '200':
+          description: Authentication successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JwtResponse'
+        '400':
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IncorrectData'
+        '401':
+          description: Authentication failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IncorrectData'
+
+  /auth/refresh:
+    post:
+      summary: Refresh JWT token
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: string
+      responses:
+        '200':
+          description: Token refreshed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JwtResponse'
+
+  /auth/validate:
+    post:
+      summary: Validate JWT token
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: string
+      responses:
+        '200':
+          description: Token is valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JwtResponse'
+
+  /api/users:
+    post:
+      summary: Create user
+      tags: [User]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserRequestDto'
+      responses:
+        '201':
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponseDto'
+
+    get:
+      summary: Get all users
+      tags: [User]
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+          default: 0
+        - name: size
+          in: query
+          schema:
+            type: integer
+          default: 10
+        - name: sortBy
+          in: query
+          schema:
+            type: string
+          default: name
+      responses:
+        '200':
+          description: Users retrieved
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UserResponseDto'
+
+  /api/users/{id}:
+    get:
+      summary: Get user by ID
+      tags: [User]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: User retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponseDto'
+
+    put:
+      summary: Update user
+      tags: [User]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserRequestDto'
+      responses:
+        '200':
+          description: User updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponseDto'
+
+    patch:
+      summary: Archive user
+      tags: [User]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: User archived
+
+components:
+  schemas:
+    JwtRequest:
+      type: object
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+      required: [username, password]
+
+    JwtResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        roles:
+          type: array
+          items:
+            type: string
+        accessToken:
+          type: string
+        refreshToken:
+          type: string
+
+    UserRequestDto:
+      type: object
+      properties:
+        name:
+          type: string
+        password:
+          type: string
+        passwordConfirmation:
+          type: string
+        roles:
+          type: array
+          items:
+            type: string
+      required: [name, password, passwordConfirmation]
+
+    UserResponseDto:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        roles:
+          type: array
+          items:
+            type: string
+        archived:
+          type: boolean
+
+    IncorrectData:
+      type: object
+      properties:
+        message:
+          type: string
+        code:
+          type: string

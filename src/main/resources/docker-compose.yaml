@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+  postgres-container:
+    image: 'postgres:15.0'
+    container_name: postgres-container
+    hostname: postgres-container
+    restart: on-failure
+    command: postgres -c 'max_connections=250'
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=YWRtaW4=
+      - POSTGRES_DB=bcms
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres -d bcms -h localhost -p 5432 || exit 1" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - backend
+
+  bcms:
+    container_name: bcms
+    image: bcms
+    hostname: bcms
+    ports:
+      - "8085:8085"
+    build:
+      context: ../../../../bcms
+      dockerfile: Dockerfile
+    environment:
+      - DATABASE_NAME=bcms
+      - DATABASE_HOST=postgres-container
+      - DATABASE_PORT=5432
+      - DATABASE_SCHEMA=demo
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=YWRtaW4=
+    depends_on:
+      postgres-container:
+        condition: service_healthy
+    restart: always
+    volumes:
+      - ./docs/openapi.yaml:/app/docs/openapi.yaml:ro
+    networks:
+      - backend
+
+volumes:
+  pgdata:
+
+networks:
+  backend:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.host_binding_ipv4: "127.0.0.1"

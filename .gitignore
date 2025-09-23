@@ -5,6 +5,10 @@ build/
 !**/src/main/**/build/
 !**/src/test/**/build/
 
+build/libs/*.jar
+
+!build/libs/bcms-1.0.0.jar
+
 ### STS ###
 .apt_generated
 .classpath
@@ -25,7 +29,6 @@ bin/
 out/
 !**/src/main/**/out/
 !**/src/test/**/out/
-**/application.yaml
 
 ### NetBeans ###
 /nbproject/private/
