@@ -112,7 +112,7 @@ public class BaseBankCardService implements BankCardService {
     @Override
     public BankCardResponseDto updateFields(Long id, BankCardUpdateDto dto) {
         BankCard bankCard = getCard(id);
-        bankCardMapper.updateFields(bankCard, dto);
+        bankCard = bankCardMapper.updateFields(bankCard, dto);
         BankCard updated = bankCardRepository.save(bankCard);
         log.info("Bank card updated");
         return bankCardMapper.toDto(updated, cardEncryptionUtil);

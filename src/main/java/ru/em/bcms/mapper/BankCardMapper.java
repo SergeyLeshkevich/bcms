@@ -28,7 +28,7 @@ public interface BankCardMapper {
     BankCard toEntity(BankCardRequestDto dto, @Context UserRepository userRepository,
                       @Context CardEncryptionUtil cardEncryptionUtil);
 
-    void updateFields(@MappingTarget BankCard bankCard, BankCardUpdateDto dto);
+    BankCard updateFields(@MappingTarget BankCard bankCard, BankCardUpdateDto dto);
 
     default User resolveUser(Long userId, UserRepository userRepository) {
         return userRepository.findById(userId)
